@@ -64,7 +64,7 @@ python3 tests/verify_f6610t.py -v
 > 原厂系统约束（实机确认）：
 > - `/upgtempfile` 挂载为 `noexec`，所有二进制工具与脚本必须放在 **`/tmp/`** 下执行；
 > - 原厂无 `dd` 与 `nandwrite`，且自带 `mtd_debug` 仅支持 `info/read`（不支持擦写），必须使用 `out/flash_erase` 与 `out/nandwrite -p`；
-> - 写入前先按 `2048` 字节 NAND 页大小对 `kernel.itb` 补齐 `0xFF`（或使用 [flash-scripts/stock-to-openwrt.sh](../flash-scripts/stock-to-openwrt.sh) 自动处理）；
+> - `nandwrite -p` 会自动按 `2048` 字节 NAND 页大小补齐写入；使用 `mtd_debug read` 回读校验 SHA-256 时，读取长度需按 `2048` 字节向上取整对齐；
 > - 原厂屏蔽了 BusyBox `reboot` 命令，写完并校验环境变量后直接**断电重启**即可。
 
 1. **上传文件至光猫 `/tmp/`**（可通过临时 HTTP/FTP 或 U 盘中转，若用 `flash-scripts/stock-to-openwrt.sh` 可直接传至设备执行）：
@@ -140,3 +140,12 @@ sysupgrade -n /tmp/openwrt-sanechips-generic-zte_zxhn-f6610t-squashfs-sysupgrade
 - **实机无损回退前提已核验**：OpenWrt 下 `mtd1..mtd9` 内核标志均为 `flags=0x0`（只读不可写），实机回读 `mtd0`（`0..0x280000` U-Boot 主体）、`mtd1`（`others`）、`mtd2`（`parameter_tags`）、`mtd3`（`wlan`）与 `mtd8`（`kernel1` 头部）SHA-256 均与原厂 `stock/` 备份 100% 一致；`mtd0`（`flags=0x400`）可由 `fw_setenv` 正常切换 `bootcmd`。
 - **回退后 `mtd11` 行为说明**：切回原厂首次启动时，原厂系统会自动将 `mtd11`（`plugin_data`）重新格式化并挂载为干净的原厂 `plugin_ubifs`（`/opt/upt/apps`）。因此如需日后再次切回 OpenWrt，需重新向 `mtd11` 写入 `kernel.itb` 与 `ubi.img` 后再设置 `bootcmd=run bootcmd_owrt`。
 - **可选：恢复原厂 `plugin_data` 备份**：切回原厂系统后，如需恢复电信插件区，可使用备份的 `stock/mtd11-plugin_data.bin` 执行 `ubidetach -m 11 && ubiformat /dev/mtd11 -f stock/mtd11-plugin_data.bin`。
+
+---
+
+## 7. 常见问题（FAQ）
+
+1. **刷入 OpenWrt 断电重启后，电脑拿不到 DHCP 或无法访问 `192.168.10.1`？**
+   - 优先检查网线是否插在了 OpenWrt 映射为 **`wan`** 的网口上（`wan` 口默认作为 DHCP 客户端且防火墙拒绝入站）。将网线改插到另外 3 个 LAN 口（`lan1`–`lan3`）并将电脑网卡切回自动 DHCP，即可立刻获得 `192.168.10.x` 地址。
+2. **切回原厂系统后，直接把 U-Boot `bootcmd` 改回 `run bootcmd_owrt` 为什么无法启动 OpenWrt？**
+   - 原厂系统首次开机时，发现 `mtd11`（`plugin_data`）不含原厂 `plugin_ubifs` 卷，会自动将其重新格式化为干净的原厂 `plugin_ubifs`（清除之前写入的 OpenWrt 内核与 UBI）。如需再次使用 OpenWrt，按第 4 节重新向 `mtd11` 写入 `kernel.itb` 与 `ubi.img` 后再切换 `bootcmd` 即可。

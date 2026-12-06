@@ -1,14 +1,26 @@
 # ZXHN-F6610T OpenWrt Adaptation
 
-OpenWrt (`main` SNAPSHOT + PR #25469, Linux `6.18.60` / `sanechips` target) adaptation for the **ZTE ZXHN F6610T** (Sanechips `ZX279128S`, 512 MiB RAM, 256 MiB SPI-NAND, MT7916AN DBDC Wi-Fi 6, 4x GbE, USB 3.0), featuring `luci-theme-material`, automatic factory MAC & Wi-Fi (WPA3-SAE Strong) provisioning from `/wlan/paramtag`, and bidirectional lossless dual-boot flashing.
+OpenWrt (`main` SNAPSHOT + PR #25469, Linux `6.18.60` / `sanechips` target) adaptation for the **ZTE ZXHN F6610T** (Sanechips `ZX279128S`, 512 MiB RAM, 256 MiB SPI-NAND, MT7916AN DBDC Wi-Fi 6, 4× GbE, USB 3.0), featuring `luci-theme-material`, automatic factory MAC & Wi-Fi (WPA3-SAE Strong) provisioning from `/wlan/paramtag`, and bidirectional lossless dual-boot flashing.
+
+## Hardware & Feature Status
+
+| Feature | Status | Notes |
+| :--- | :--- | :--- |
+| **SoC / RAM / Flash** | Working | ZX279128S Dual Cortex-A9 (soft-float, no VFP/NEON), 512 MiB RAM, 256 MiB SPI-NAND |
+| **4× Gigabit Ethernet** | Working | 3× LAN (`192.168.10.1/24`) + 1× WAN, factory MAC auto-loaded from `/wlan/paramtag`, HW flow offload + CPU1 IRQ affinity |
+| **MT7916AN Wi-Fi 6 (2.4G + 5G)** | Working | Dual-PCIe (`pcie0` + `pcie1`), 192 KiB factory EEPROM, auto-provisioned label SSID/key in **WPA3-SAE (Strong)** mode |
+| **USB 3.0 Host** | Working | `xhci-hcd` SuperSpeed (`usb@09100000`), `vfat` / `ext4` storage support |
+| **Web UI & Storage** | Working | `luci-theme-material` (简体中文), persistent UBIFS `/overlay` + 92 MiB `owrt_userdata` (`f6610t-userdata-init`) |
+| **Bidirectional Lossless Revert** | Working | Stock `mtd1..mtd9` strictly read-only; one-command revert via `f6610t-switch-stock` (verified bit-for-bit on hardware) |
+| **GPON / Optical Module** | Not supported | Currently intended for use as a standalone Wi-Fi 6 router (optical PON driver not ported) |
 
 ## Directory Structure
 
-- `docs/github-repos.md` — GitHub API manifest of `openwrt` org and ZXHN-F6610T / ZX279128S related repos
-- `docs/stock-firmware-analysis.md` — REA binary audit of stock U-Boot (`0x47f00000`), MTD layout, U-Boot env (`0x280000`, `0x1f000`), and Wi-Fi caldata
 - `docs/building.md` — Complete OpenWrt build guide (macOS/Linux Podman setup, source fetching, full & incremental builds, output artifacts)
-- `docs/flashing-and-recovery.md` — Complete end-to-end flashing, initialization, and bidirectional lossless recovery guide
-- `overlay/` — OpenWrt target overlay (`zx279128s-zte-zxhn-f6610t.dts`, `Makefile.f6610t`, `platform.sh`, `02_network` factory MAC, `11-mt76-caldata`, `f6610t-wifi-load` IRQ affinity + paramtag WPA3-SAE provisioning, `f6610t-userdata-init`, `f6610t-switch-stock`)
+- `docs/flashing-and-recovery.md` — Complete end-to-end flashing, initialization, FAQ, and bidirectional lossless recovery guide
+- `docs/stock-firmware-analysis.md` — REA binary audit of stock U-Boot (`0x47f00000`), MTD layout, U-Boot env (`0x280000`, `0x1f000`), PCIe GPIOs, and Wi-Fi caldata
+- `docs/github-repos.md` — Reference manifest of ZXHN-F6610T / ZX279128S related repos and `openwrt` org repos
+- `overlay/` — OpenWrt target overlay (`zx279128s-zte-zxhn-f6610t.dts`, `Makefile.f6610t`, `platform.sh`, `02_network`, `11-mt76-caldata`, `f6610t-wifi-load`, `99_f6610t_defaults`, `79_f6610t_userdata`, `f6610t-userdata-init`, `f6610t-switch-stock`)
 - `seed/f6610t.config` — OpenWrt `.config` seed (`CONFIG_SOFT_FLOAT=y`, `luci-theme-material`, `uboot-envtools`, `kmod-mt7915e`, `kmod-usb3`)
 - `flash-scripts/` — Bidirectional lossless flashing scripts (`stock-to-openwrt.sh`, `openwrt-to-stock.sh`, `uboot-commands.txt`)
 - `podman/Containerfile` & `scripts/` — Fedora Podman OpenWrt build environment (`fetch-sources.sh`, `apply.sh`, `podman-build.sh`)
@@ -16,6 +28,7 @@ OpenWrt (`main` SNAPSHOT + PR #25469, Linux `6.18.60` / `sanechips` target) adap
 
 ## Quick Start
 
+### On Host (Build & Verify)
 ```bash
 # 1. Fetch upstream sources & build firmware via Fedora Podman (see docs/building.md)
 ./scripts/fetch-sources.sh
@@ -23,13 +36,16 @@ OpenWrt (`main` SNAPSHOT + PR #25469, Linux `6.18.60` / `sanechips` target) adap
 
 # 2. Run all verification tests (7/7)
 python3 tests/verify_f6610t.py -v
+```
 
-# 3. Flash Stock -> OpenWrt (zero-invasive, upper 124 MiB plugin_data; see docs/flashing-and-recovery.md)
-./flash-scripts/stock-to-openwrt.sh \
-  --kernel out/openwrt-f6610t-kernel.itb \
-  --ubi out/openwrt-f6610t-ubi.img \
-  --fw-setenv out/fw_setenv
+### On ZXHN-F6610T (Flash & Revert)
+```sh
+# 3. Stock -> OpenWrt (run in stock Telnet /tmp/; see docs/flashing-and-recovery.md)
+/tmp/stock-to-openwrt.sh \
+  --kernel /tmp/openwrt-f6610t-kernel.itb \
+  --ubi /tmp/openwrt-f6610t-ubi.img \
+  --fw-setenv /tmp/fw_setenv
 
-# 4. Revert OpenWrt -> Stock (lossless)
-./flash-scripts/openwrt-to-stock.sh
+# 4. OpenWrt -> Stock (run in OpenWrt SSH, lossless revert)
+f6610t-switch-stock
 ```

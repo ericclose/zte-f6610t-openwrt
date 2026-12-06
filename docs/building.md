@@ -83,6 +83,10 @@ podman exec f6610t-builder bash -lc '
   cd /build/openwrt
   make package/base-files/compile package/install target/linux/install -j$(nproc)
 '
+
+# 3. 导出新生成的 sysupgrade.bin 与 initramfs.itb 至宿主机 out/
+podman cp f6610t-builder:/build/openwrt/bin/targets/sanechips/generic/openwrt-sanechips-generic-zte_zxhn-f6610t-squashfs-sysupgrade.bin out/
+podman cp f6610t-builder:/build/openwrt/bin/targets/sanechips/generic/openwrt-sanechips-generic-zte_zxhn-f6610t-initramfs.itb out/
 ```
 
 ---

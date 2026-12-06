@@ -1,5 +1,18 @@
 # GitHub Repositories Manifest
 
+## ZXHN-F6610T / ZX279128S Related Repositories (10 repositories)
+
+- [Zlion-Y/zte-e2631-openwrt](https://github.com/Zlion-Y/zte-e2631-openwrt) (88★) — OpenWrt port for the ZTE ZXHN E2631 (Sanechips ZX279128S): overlay, board and host tooling, packaging into the vendor upgrade format, A/B slot rollback, and the working documents. Flashable through the stock supgrade.html page - verified on hardware.
+- [Zlion-Y/e2631-mainline-zx279128s](https://github.com/Zlion-Y/e2631-mainline-zx279128s) (3★) — Mainline Linux 6.18.38 for the ZTE ZXHN E2631 (ZX279128S, dual Cortex-A9, no VFP): board dts, defconfig, ZTE PL011 UART. Kernel source only -- flashable firmware comes from Zlion-Y/zte-e2631-openwrt.
+- [ccqwertyui/luci-app-modem-probe](https://github.com/ccqwertyui/luci-app-modem-probe) (3★) — OpenWrt / iStoreOS LuCI2 control panel for China Telecom ZTE optical modems (tested on ZXHN F7005TV3)
+- [Wuvomi/fibercat-cli](https://github.com/Wuvomi/fibercat-cli) (3★) — 通用光猫(GPON ONU)命令行浏览器/调试工具 — a universal CLI browser & debugging tool for fiber modems (TEWA-768G / ZXHN F650A). Pure-CLI login, one-shot dump of SN/GPON-SN/MAC/WiFi/PPPoE/Telnet, generic page data discovery.
+- [ADCDS/openwrt-zte-h199a](https://github.com/ADCDS/openwrt-zte-h199a) (2★) — OpenWrt for the ZTE ZXHN H199A (ZX279128S): wired router, 2.4 GHz, NAND install
+- [juanmreyesa/zte-f6600-openwrt](https://github.com/juanmreyesa/zte-f6600-openwrt) (1★) — Firmware 100% libre para el ONT ZTE ZXHN F6600 (SoC ZX279128S): Linux mainline + OpenWrt + GPON libre
+- [hehedalala/zte-g1612-openwrt](https://github.com/hehedalala/zte-g1612-openwrt) (1★) — OpenWrt 6.18.55 for ZTE ZXHN G1612 (ZX279128S + MT7916AN): ACP Coherent DMA + NPP IDM IRQ Offload (1.1Gbps 5G HE160) + STC15 Auto-Boot
+- [cubingmucus998/zte-zx279128s-recon](https://github.com/cubingmucus998/zte-zx279128s-recon) (1★) — ZTE ZX279128S / ZXHN F670L hardware reconnaissance: live device tree, draft OpenWrt device tree, port analysis, and decoded vendor driver symbols (tm.ko, switch.ko, both radios) for the mainline Linux + OpenWrt sanechips ports
+- [JingAr87/fantastic-goggles](https://github.com/JingAr87/fantastic-goggles) (0★) — ZTE ZXHN F6600P (MYS Unifi) ZX279128S OpenWrt Port
+- [ankitpipalia/openwrt-zte-f670l-v9](https://github.com/ankitpipalia/openwrt-zte-f670l-v9) (0★) — Experimental OpenWrt port for the ZTE ZXHN F670L V9 with 128 MiB RAM
+
 ## openwrt Organization (90 repositories)
 
 - [openwrt/actions-shared-workflows](https://github.com/openwrt/actions-shared-workflows) — 
@@ -91,17 +104,4 @@
 - [openwrt/usteer](https://github.com/openwrt/usteer) — [MIRROR] OpenWrt AP service for client steering
 - [openwrt/ustp](https://github.com/openwrt/ustp) — [MIRROR] OpenWrt MSTP/RSTP/STP daemon
 - [openwrt/ustream-ssl](https://github.com/openwrt/ustream-ssl) — [MIRROR] ustream SSL wrapper
-- [openwrt/video](https://github.com/openwrt/video) — 
-
-## ZXHN-F6610T / ZX279128S Related Repositories (10 repositories)
-
-- [Zlion-Y/zte-e2631-openwrt](https://github.com/Zlion-Y/zte-e2631-openwrt) (88★) — OpenWrt port for the ZTE ZXHN E2631 (Sanechips ZX279128S): overlay, board and host tooling, packaging into the vendor upgrade format, A/B slot rollback, and the working documents. Flashable through the stock supgrade.html page - verified on hardware.
-- [Zlion-Y/e2631-mainline-zx279128s](https://github.com/Zlion-Y/e2631-mainline-zx279128s) (3★) — Mainline Linux 6.18.38 for the ZTE ZXHN E2631 (ZX279128S, dual Cortex-A9, no VFP): board dts, defconfig, ZTE PL011 UART. Kernel source only -- flashable firmware comes from Zlion-Y/zte-e2631-openwrt.
-- [ccqwertyui/luci-app-modem-probe](https://github.com/ccqwertyui/luci-app-modem-probe) (3★) — OpenWrt / iStoreOS LuCI2 control panel for China Telecom ZTE optical modems (tested on ZXHN F7005TV3)
-- [Wuvomi/fibercat-cli](https://github.com/Wuvomi/fibercat-cli) (3★) — 通用光猫(GPON ONU)命令行浏览器/调试工具 — a universal CLI browser & debugging tool for fiber modems (TEWA-768G / ZXHN F650A). Pure-CLI login, one-shot dump of SN/GPON-SN/MAC/WiFi/PPPoE/Telnet, generic page data discovery.
-- [ADCDS/openwrt-zte-h199a](https://github.com/ADCDS/openwrt-zte-h199a) (2★) — OpenWrt for the ZTE ZXHN H199A (ZX279128S): wired router, 2.4 GHz, NAND install
-- [juanmreyesa/zte-f6600-openwrt](https://github.com/juanmreyesa/zte-f6600-openwrt) (1★) — Firmware 100% libre para el ONT ZTE ZXHN F6600 (SoC ZX279128S): Linux mainline + OpenWrt + GPON libre
-- [hehedalala/zte-g1612-openwrt](https://github.com/hehedalala/zte-g1612-openwrt) (1★) — OpenWrt 6.18.55 for ZTE ZXHN G1612 (ZX279128S + MT7916AN): ACP Coherent DMA + NPP IDM IRQ Offload (1.1Gbps 5G HE160) + STC15 Auto-Boot
-- [cubingmucus998/zte-zx279128s-recon](https://github.com/cubingmucus998/zte-zx279128s-recon) (1★) — ZTE ZX279128S / ZXHN F670L hardware reconnaissance: live device tree, draft OpenWrt device tree, port analysis, and decoded vendor driver symbols (tm.ko, switch.ko, both radios) for the mainline Linux + OpenWrt sanechips ports
-- [JingAr87/fantastic-goggles](https://github.com/JingAr87/fantastic-goggles) (0★) — ZTE ZXHN F6600P (MYS Unifi) ZX279128S OpenWrt Port
-- [ankitpipalia/openwrt-zte-f670l-v9](https://github.com/ankitpipalia/openwrt-zte-f670l-v9) (0★) — Experimental OpenWrt port for the ZTE ZXHN F670L V9 with 128 MiB RAM
+- [openwrt/video](https://github.com/openwrt/video) —
