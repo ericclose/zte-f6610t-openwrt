@@ -57,7 +57,7 @@ jobs:
           echo "publish=$PUBLISH" >> "$GITHUB_OUTPUT"
           echo "Resolved release tag: $TAG (publish=$PUBLISH)"
 
-      - name: Fetch upstream OpenWrt (PR #25469) & helper patches
+      - name: "Fetch upstream OpenWrt (PR #25469) & helper patches"
         run: ./scripts/fetch-sources.sh
 
       - name: Restore OpenWrt dl/ download cache
@@ -140,7 +140,10 @@ jobs:
           sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE/out" "$GITHUB_WORKSPACE/dl-cache"
 
       - name: Run automated firmware verification suite
-        run: python3 tests/verify_f6610t.py -v
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq device-tree-compiler
+          python3 tests/verify_f6610t.py -v
 
       - name: Upload workflow artifacts
         uses: actions/upload-artifact@v7.0.2

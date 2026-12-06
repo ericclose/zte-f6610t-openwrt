@@ -271,6 +271,8 @@ class TestZXHNF6610T(unittest.TestCase):
             "workflow_dispatch:",
             "make_latest: true",
             "python3 tests/verify_f6610t.py -v",
+            "device-tree-compiler",
+            '"Fetch upstream OpenWrt (PR #25469) & helper patches"',
             '--exclude="/bin/"',
         ):
             self.assertIn(expected, wf, f"Workflow missing {expected}")
