@@ -47,7 +47,7 @@ echo "=== Syncing openwrt + applying F6610T overlay & building (-j$JOBS) ==="
 podman exec -e FORCE_UNSAFE_CONFIGURE=1 "$CONTAINER_NAME" bash -lc '
 	set -euo pipefail
 	mkdir -p /build/openwrt
-	rsync -a --delete --exclude=".git" --exclude="dl/" --exclude="build_dir/" --exclude="staging_dir/" --exclude="bin/" --exclude="tmp/" --exclude="feeds/" --exclude="package/feeds/" /src/repo/openwrt/ /build/openwrt/
+	rsync -a --delete --exclude="/.git" --exclude="/dl/" --exclude="/build_dir/" --exclude="/staging_dir/" --exclude="/bin/" --exclude="/tmp/" --exclude="/feeds/" --exclude="/package/feeds/" /src/repo/openwrt/ /build/openwrt/
 	cd /build/openwrt
 	echo "r29000-96f7a03" > version
 	if [ -d /dl ]; then

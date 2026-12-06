@@ -81,9 +81,9 @@ jobs:
             f6610t-fedora-builder bash -lc '
               set -euo pipefail
               mkdir -p /build/openwrt
-              rsync -a --delete --exclude=".git" --exclude="dl/" --exclude="build_dir/" \
-                --exclude="staging_dir/" --exclude="bin/" --exclude="tmp/" \
-                --exclude="feeds/" --exclude="package/feeds/" \
+              rsync -a --delete --exclude="/.git" --exclude="/dl/" --exclude="/build_dir/" \
+                --exclude="/staging_dir/" --exclude="/bin/" --exclude="/tmp/" \
+                --exclude="/feeds/" --exclude="/package/feeds/" \
                 /src/repo/openwrt/ /build/openwrt/
               cd /build/openwrt
               echo "r29000-96f7a03" > version

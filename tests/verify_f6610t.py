@@ -271,8 +271,14 @@ class TestZXHNF6610T(unittest.TestCase):
             "workflow_dispatch:",
             "make_latest: true",
             "python3 tests/verify_f6610t.py -v",
+            '--exclude="/bin/"',
         ):
             self.assertIn(expected, wf, f"Workflow missing {expected}")
+        self.assertNotIn('--exclude="bin/"', wf, "Unanchored --exclude=bin/ breaks tools/missing-macros/src/bin")
+        with open(os.path.join(ROOT, "scripts/podman-build.sh")) as f:
+            pb = f.read()
+        self.assertIn('--exclude="/bin/"', pb)
+        self.assertNotIn('--exclude="bin/"', pb)
         try:
             import yaml
             parsed = yaml.safe_load(wf)
