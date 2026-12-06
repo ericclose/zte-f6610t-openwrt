@@ -33,6 +33,7 @@ fi
 echo "=== Applying ZXHN-F6610T overlay ==="
 cp -a "$ROOT_DIR/overlay/." "$TREE_DIR/"
 chmod +x "$TREE_DIR/target/linux/sanechips/base-files/etc/init.d/"* \
+	"$TREE_DIR/target/linux/sanechips/base-files/etc/board.d/"* \
 	"$TREE_DIR/target/linux/sanechips/base-files/etc/uci-defaults/"* \
 	"$TREE_DIR/target/linux/sanechips/base-files/etc/hotplug.d/firmware/"* \
 	"$TREE_DIR/target/linux/sanechips/base-files/sbin/"* 2>/dev/null || true

@@ -101,7 +101,7 @@ class TestZXHNF6610T(unittest.TestCase):
             res = subprocess.run(["sh", "-n", p], capture_output=True, text=True)
             self.assertEqual(res.returncode, 0, f"sh -n failed for {rel}: {res.stderr}")
 
-        for rel in ["scripts/apply.sh", "scripts/podman-build.sh"]:
+        for rel in ["scripts/fetch-sources.sh", "scripts/apply.sh", "scripts/podman-build.sh"]:
             p = os.path.join(ROOT, rel)
             res = subprocess.run(["bash", "-n", p], capture_output=True, text=True)
             self.assertEqual(res.returncode, 0, f"bash -n failed for {rel}: {res.stderr}")

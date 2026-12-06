@@ -9,6 +9,9 @@ VOL_NAME="f6610t-openwrt-build"
 JOBS="${JOBS:-$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 4)}"
 
 mkdir -p "$ROOT_DIR/out"
+if [ ! -d "$ROOT_DIR/repo/openwrt/target/linux/sanechips" ] || [ ! -d "$ROOT_DIR/repo/zte-e2631-openwrt/overlay" ]; then
+	bash "$ROOT_DIR/scripts/fetch-sources.sh"
+fi
 DL_MOUNT=()
 if [ -n "${OPENWRT_DL_DIR:-}" ] && [ -d "$OPENWRT_DL_DIR" ]; then
 	DL_MOUNT=(-v "$OPENWRT_DL_DIR:/dl")
@@ -64,12 +67,18 @@ podman exec -e FORCE_UNSAFE_CONFIGURE=1 "$CONTAINER_NAME" bash -lc '
 	cp -v bin/targets/sanechips/generic/openwrt-sanechips-generic.manifest /out/ || true
 	cp -v build_dir/target-arm_cortex-a9_musl_eabi/linux-sanechips_generic/linux-6.18.60/.config /out/kernel.config || true
 
-	# Link static soft-float fw_setenv (no PT_INTERP, runs on both stock glibc and OpenWrt musl)
+	# Link static soft-float fw_setenv, flash_erase, nandwrite (no PT_INTERP; runs on stock glibc & OpenWrt musl)
 	UBOOT_DIR=$(ls -d build_dir/target-arm_cortex-a9_musl_eabi/u-boot-* 2>/dev/null | head -n 1 || true)
+	MTD_DIR=$(ls -d build_dir/target-arm_cortex-a9_musl_eabi/mtd-utils-* 2>/dev/null | head -n 1 || true)
 	TC=staging_dir/toolchain-arm_cortex-a9_gcc-14.4.0_musl_eabi/bin
 	if [ -n "$UBOOT_DIR" ] && [ -d "$UBOOT_DIR/tools/env" ]; then
 		STAGING_DIR=/build/openwrt/staging_dir "$TC/arm-openwrt-linux-muslgnueabi-gcc" -static -Os "$UBOOT_DIR"/tools/env/*.o -o /out/fw_setenv
 		"$TC/arm-openwrt-linux-muslgnueabi-strip" /out/fw_setenv
+	fi
+	if [ -n "$MTD_DIR" ] && [ -f "$MTD_DIR/libmtd.a" ]; then
+		STAGING_DIR=/build/openwrt/staging_dir "$TC/arm-openwrt-linux-muslgnueabi-gcc" -static -Os "$MTD_DIR/misc-utils/flash_erase.o" "$MTD_DIR/libmtd.a" -o /out/flash_erase
+		STAGING_DIR=/build/openwrt/staging_dir "$TC/arm-openwrt-linux-muslgnueabi-gcc" -static -Os "$MTD_DIR/nand-utils/nandwrite.o" "$MTD_DIR/libmtd.a" -o /out/nandwrite
+		"$TC/arm-openwrt-linux-muslgnueabi-strip" /out/flash_erase /out/nandwrite
 	fi
 
 	if [ -f /out/openwrt-sanechips-generic-zte_zxhn-f6610t-squashfs-sysupgrade.bin ]; then
@@ -88,4 +97,6 @@ UBICFG
 		./staging_dir/host/bin/ubinize -o /out/openwrt-f6610t-ubi.img -m 2048 -p 128KiB -s 2048 -O 2048 /tmp/f6610t_pack/ubi.cfg
 		rm -rf /tmp/f6610t_pack
 	fi
+
+	(cd /out && sha256sum openwrt-f6610t-kernel.itb openwrt-f6610t-ubi.img openwrt-sanechips-generic-zte_zxhn-f6610t-initramfs.itb openwrt-sanechips-generic-zte_zxhn-f6610t-squashfs-sysupgrade.bin fw_setenv > SHA256SUMS.txt)
 '
