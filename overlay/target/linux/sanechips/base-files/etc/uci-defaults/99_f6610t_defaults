@@ -1,0 +1,25 @@
+#!/bin/sh
+
+uci set system.@system[0].hostname='ZXHN-F6610T'
+uci set system.@system[0].timezone='CST-8'
+uci set system.@system[0].zonename='Asia/Shanghai'
+uci commit system
+
+if uci -q get luci.main >/dev/null; then
+	uci set luci.main.mediaurlbase='/luci-static/material'
+	uci set luci.main.lang='zh_cn'
+	uci commit luci
+fi
+
+if uci -q get firewall.@defaults[0] >/dev/null; then
+	uci set firewall.@defaults[0].flow_offloading='1'
+	uci set firewall.@defaults[0].flow_offloading_hw='1'
+	uci commit firewall
+fi
+
+if uci -q get network.globals >/dev/null; then
+	uci set network.globals.packet_steering='1'
+	uci commit network
+fi
+
+exit 0

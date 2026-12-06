@@ -1,0 +1,22 @@
+#!/bin/sh
+# Initialize the 92 MiB owrt_userdata partition as a UBIFS /overlay volume.
+# Safe & idempotent: skips formatting if ubi1_0 already exists unless --force is passed.
+
+set -eu
+
+FORCE=0
+[ "${1:-}" = "--force" ] && FORCE=1
+
+mtd=$(grep -E '"owrt_userdata"' /proc/mtd | cut -d: -f1 | sed 's/mtd//')
+[ -n "$mtd" ] || { echo "ERROR: owrt_userdata MTD partition not found" >&2; exit 1; }
+
+if [ "$FORCE" -eq 0 ] && ubiattach -m "$mtd" -d 1 >/dev/null 2>&1 && [ -e /dev/ubi1_0 ]; then
+	echo "owrt_userdata (/dev/mtd$mtd) is already initialized as /dev/ubi1_0."
+	exit 0
+fi
+
+ubidetach -m "$mtd" 2>/dev/null || true
+ubiformat "/dev/mtd$mtd" -y
+ubiattach -m "$mtd" -d 1
+ubimkvol /dev/ubi1 -N userdata -m
+echo "Initialized 92 MiB owrt_userdata (/dev/ubi1_0). Reboot to mount as /overlay."

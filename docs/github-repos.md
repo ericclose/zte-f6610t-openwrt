@@ -1,0 +1,107 @@
+# GitHub Repositories Manifest
+
+## openwrt Organization (90 repositories)
+
+- [openwrt/actions-shared-workflows](https://github.com/openwrt/actions-shared-workflows) — 
+- [openwrt/archive](https://github.com/openwrt/archive) — Historical pre-merge OpenWrt archive
+- [openwrt/asu](https://github.com/openwrt/asu) — An image on demand server for OpenWrt based distributions
+- [openwrt/backports](https://github.com/openwrt/backports) — Fork of the kernel backports repository
+- [openwrt/bcm63xx-cfe](https://github.com/openwrt/bcm63xx-cfe) — BCM63xx CFE binaries
+- [openwrt/bcm63xx-next](https://github.com/openwrt/bcm63xx-next) — Linux for Broadcom BCM63xx SoC
+- [openwrt/bcm63xx_atf](https://github.com/openwrt/bcm63xx_atf) — [MIRROR] Broadcom-s Trusted Firmware A
+- [openwrt/bcm63xx_u-boot](https://github.com/openwrt/bcm63xx_u-boot) — [MIRROR] Broadcom-s U-Boot
+- [openwrt/branding](https://github.com/openwrt/branding) — This repository contains logos and color definitions used by OpenWrt
+- [openwrt/broadcom-sprom](https://github.com/openwrt/broadcom-sprom) — Broadcom BCMA/SSB Fallback SPROMs
+- [openwrt/buildbot](https://github.com/openwrt/buildbot) — OpenWrt buildbot configuration
+- [openwrt/buildscripts](https://github.com/openwrt/buildscripts) — Build and maintenance scripts for OpenWrt releases
+- [openwrt/cgi-io](https://github.com/openwrt/cgi-io) — [MIRROR] CGI utility for handling up/downloading of files etc.
+- [openwrt/chaos_calmer](https://github.com/openwrt/chaos_calmer) — Legacy OpenWrt "Chaos Calmer" release branch
+- [openwrt/cypress-nvram](https://github.com/openwrt/cypress-nvram) — brcmfmac nvram files
+- [openwrt/docker](https://github.com/openwrt/docker) — Docker containers of the ImageBuilder and SDK
+- [openwrt/downloads-openwrt-org](https://github.com/openwrt/downloads-openwrt-org) — 
+- [openwrt/dwmac-ipq5018](https://github.com/openwrt/dwmac-ipq5018) — 
+- [openwrt/firewall3](https://github.com/openwrt/firewall3) — [MIRROR] OpenWrt firewall configuration utility
+- [openwrt/firewall4](https://github.com/openwrt/firewall4) — [MIRROR] OpenWrt nftables firewall
+- [openwrt/firmware-selector-openwrt-org](https://github.com/openwrt/firmware-selector-openwrt-org) — The OpenWrt Firmware Selector! Quickly find firmware for your device and build custom ones online!
+- [openwrt/firmware-utils](https://github.com/openwrt/firmware-utils) — [MIRROR] OpenWrt firmware image utilities
+- [openwrt/firmware_qca-wireless](https://github.com/openwrt/firmware_qca-wireless) — [MIRROR] Qualcomm Wireless Device BDF
+- [openwrt/forum-edit-history-override](https://github.com/openwrt/forum-edit-history-override) — Discourse plugin providing override permissions to view post edit history
+- [openwrt/forum-old](https://github.com/openwrt/forum-old) — 
+- [openwrt/forum-unformatted-code-detector](https://github.com/openwrt/forum-unformatted-code-detector) — Discourse theme component to detect and warn users about unformatted code
+- [openwrt/fstools](https://github.com/openwrt/fstools) — [MIRROR] OpenWrt filesystem utilities
+- [openwrt/fwtool](https://github.com/openwrt/fwtool) — [MIRROR] Utility for appending and extracting firmware metadata and signatures
+- [openwrt/gh-action-sdk](https://github.com/openwrt/gh-action-sdk) — GitHub CI action to build packages via SDK
+- [openwrt/iwinfo](https://github.com/openwrt/iwinfo) — [MIRROR] Library for accessing wireless device drivers
+- [openwrt/jsonpath](https://github.com/openwrt/jsonpath) — [MIRROR] JSON parsing utility
+- [openwrt/keyring](https://github.com/openwrt/keyring) — [MIRROR] Public key files of the OpenWrt developers.
+- [openwrt/libnl-tiny](https://github.com/openwrt/libnl-tiny) — [MIRROR] Tiny OpenWrt fork of libnl
+- [openwrt/librpc-uclibc](https://github.com/openwrt/librpc-uclibc) — [MIRROR] Standalone librpc forked from uclibc
+- [openwrt/libubox](https://github.com/openwrt/libubox) — [MIRROR] C utility functions for OpenWrt
+- [openwrt/luci](https://github.com/openwrt/luci) — LuCI - OpenWrt Configuration Interface
+- [openwrt/maintainer-tools](https://github.com/openwrt/maintainer-tools) — [MIRROR] Maintainer scripts for OpenWrt
+- [openwrt/make_ext4fs](https://github.com/openwrt/make_ext4fs) — [MIRROR] Standalone fork of Android make_ext4fs utility
+- [openwrt/mdnsd](https://github.com/openwrt/mdnsd) — [MIRROR] OpenWrt MDNS daemon
+- [openwrt/mountd](https://github.com/openwrt/mountd) — [MIRROR] OpenWrt automount daemon
+- [openwrt/mt76](https://github.com/openwrt/mt76) — mac80211 driver for MediaTek MT76x0e, MT76x2e, MT7603, MT7615, MT7628 and MT7688
+- [openwrt/mtk-wifi-gpl](https://github.com/openwrt/mtk-wifi-gpl) — MediaTek 802.11ac GPL driver
+- [openwrt/netifd](https://github.com/openwrt/netifd) — [MIRROR] OpenWrt Network interface configuration daemon
+- [openwrt/odhcp6c](https://github.com/openwrt/odhcp6c) — This repository is a mirror of https://git.openwrt.org/?p=project/odhcp6c.git. Pull requests will be accepted which will be merged in odhcp6c.git
+- [openwrt/odhcpd](https://github.com/openwrt/odhcpd) — This repository is a mirror of https://git.openwrt.org/?p=project/odhcpd.git. Pull requests will be accepted which will be merged in odhcpd.git
+- [openwrt/omcproxy](https://github.com/openwrt/omcproxy) — OpenWrt embedded IGMPv3/MLDv2 Proxy
+- [openwrt/openwrt](https://github.com/openwrt/openwrt) — This repository is a mirror of https://git.openwrt.org/openwrt/openwrt.git It is for reference only and is not active for check-ins.  We will continue to accept Pull Requests here. They will be merged via staging trees then into openwrt.git.
+- [openwrt/openwrt-bot-worker](https://github.com/openwrt/openwrt-bot-worker) — 
+- [openwrt/opkg-lede](https://github.com/openwrt/opkg-lede) — [MIRROR] LEDE fork of Opkg
+- [openwrt/packages](https://github.com/openwrt/packages) — Community maintained packages for OpenWrt. Documentation for submitting pull requests is in CONTRIBUTING.md
+- [openwrt/packages-abandoned](https://github.com/openwrt/packages-abandoned) — Feed for abandoned OpenWrt packages
+- [openwrt/procd](https://github.com/openwrt/procd) — Init system, process supervisor, hotplug daemon and OCI container runtime of OpenWrt. PID 1 on every OpenWrt device. Read-only mirror of https://git.openwrt.org/project/procd.git
+- [openwrt/qca-edma](https://github.com/openwrt/qca-edma) — 
+- [openwrt/qca-nss-dp](https://github.com/openwrt/qca-nss-dp) — 
+- [openwrt/qca-ppe](https://github.com/openwrt/qca-ppe) — 
+- [openwrt/qca-ssdk](https://github.com/openwrt/qca-ssdk) — 
+- [openwrt/qca-uniphy](https://github.com/openwrt/qca-uniphy) — 
+- [openwrt/qosify](https://github.com/openwrt/qosify) — [MIRROR] OpenWrt QoS implementation based one eBPF + CAKE
+- [openwrt/rebuilder](https://github.com/openwrt/rebuilder) — Reproducible builds of OpenWrt using rebuilderd
+- [openwrt/relayd](https://github.com/openwrt/relayd) — [MIRROR] IPv4 pseudo-bridge routing daemon
+- [openwrt/routing](https://github.com/openwrt/routing) — OpenWrt Routing Packages
+- [openwrt/rpcd](https://github.com/openwrt/rpcd) — [MIRROR] OpenWrt ubus RPC daemon
+- [openwrt/rpi-imager-lists](https://github.com/openwrt/rpi-imager-lists) — RPi imaging utility lists
+- [openwrt/rtl8101](https://github.com/openwrt/rtl8101) — Realtek 8101 Linux driver
+- [openwrt/rtl8125](https://github.com/openwrt/rtl8125) — Realtek 8125 Linux driver
+- [openwrt/rtl8126](https://github.com/openwrt/rtl8126) — Realtek 8126 Linux driver
+- [openwrt/rtl8127](https://github.com/openwrt/rtl8127) — Realtek 8127 Linux driver
+- [openwrt/rtl8168](https://github.com/openwrt/rtl8168) — Realtek 8168 Linux driver
+- [openwrt/targets](https://github.com/openwrt/targets) — Feed for OpenWrt targets not maintained in mainline anymore
+- [openwrt/telephony](https://github.com/openwrt/telephony) — The telephony packages feed
+- [openwrt/toh](https://github.com/openwrt/toh) — 
+- [openwrt/toh-openwrt-org](https://github.com/openwrt/toh-openwrt-org) — OpenWrt Table of Hardware (TOH)
+- [openwrt/ubox](https://github.com/openwrt/ubox) — [MIRROR] OpenWrt core utilities
+- [openwrt/ubus](https://github.com/openwrt/ubus) — [MIRROR] OpenWrt system message/RPC bus
+- [openwrt/ucert](https://github.com/openwrt/ucert) — [MIRROR] OpenWrt usign certificate wrapper
+- [openwrt/uci](https://github.com/openwrt/uci) — [MIRROR] OpenWrt Unified Configuration Interface
+- [openwrt/uclient](https://github.com/openwrt/uclient) — [MIRROR] libubox HTTP client library
+- [openwrt/udebug](https://github.com/openwrt/udebug) — [MIRROR] OpenWrt debugging helper library/service
+- [openwrt/ugps](https://github.com/openwrt/ugps) — [MIRROR] OpenWrt GPS daemon
+- [openwrt/uhttpd](https://github.com/openwrt/uhttpd) — [MIRROR] Tiny HTTP server
+- [openwrt/umbim](https://github.com/openwrt/umbim) — [MIRROR] OpenWrt MBIM modem utility
+- [openwrt/unetd](https://github.com/openwrt/unetd) — [MIRROR] WireGuard based VPN connection manager for OpenWrt
+- [openwrt/uqmi](https://github.com/openwrt/uqmi) — [MIRROR] Tiny QMI command line utility
+- [openwrt/urngd](https://github.com/openwrt/urngd) — [MIRROR] Micro non-physical true random number generator based on timing jitter
+- [openwrt/usbmode](https://github.com/openwrt/usbmode) — [MIRROR] usbmode - usb_modeswitch replacement
+- [openwrt/usign](https://github.com/openwrt/usign) — [MIRROR] Tiny signify replacement
+- [openwrt/usteer](https://github.com/openwrt/usteer) — [MIRROR] OpenWrt AP service for client steering
+- [openwrt/ustp](https://github.com/openwrt/ustp) — [MIRROR] OpenWrt MSTP/RSTP/STP daemon
+- [openwrt/ustream-ssl](https://github.com/openwrt/ustream-ssl) — [MIRROR] ustream SSL wrapper
+- [openwrt/video](https://github.com/openwrt/video) — 
+
+## ZXHN-F6610T / ZX279128S Related Repositories (10 repositories)
+
+- [Zlion-Y/zte-e2631-openwrt](https://github.com/Zlion-Y/zte-e2631-openwrt) (88★) — OpenWrt port for the ZTE ZXHN E2631 (Sanechips ZX279128S): overlay, board and host tooling, packaging into the vendor upgrade format, A/B slot rollback, and the working documents. Flashable through the stock supgrade.html page - verified on hardware.
+- [Zlion-Y/e2631-mainline-zx279128s](https://github.com/Zlion-Y/e2631-mainline-zx279128s) (3★) — Mainline Linux 6.18.38 for the ZTE ZXHN E2631 (ZX279128S, dual Cortex-A9, no VFP): board dts, defconfig, ZTE PL011 UART. Kernel source only -- flashable firmware comes from Zlion-Y/zte-e2631-openwrt.
+- [ccqwertyui/luci-app-modem-probe](https://github.com/ccqwertyui/luci-app-modem-probe) (3★) — OpenWrt / iStoreOS LuCI2 control panel for China Telecom ZTE optical modems (tested on ZXHN F7005TV3)
+- [Wuvomi/fibercat-cli](https://github.com/Wuvomi/fibercat-cli) (3★) — 通用光猫(GPON ONU)命令行浏览器/调试工具 — a universal CLI browser & debugging tool for fiber modems (TEWA-768G / ZXHN F650A). Pure-CLI login, one-shot dump of SN/GPON-SN/MAC/WiFi/PPPoE/Telnet, generic page data discovery.
+- [ADCDS/openwrt-zte-h199a](https://github.com/ADCDS/openwrt-zte-h199a) (2★) — OpenWrt for the ZTE ZXHN H199A (ZX279128S): wired router, 2.4 GHz, NAND install
+- [juanmreyesa/zte-f6600-openwrt](https://github.com/juanmreyesa/zte-f6600-openwrt) (1★) — Firmware 100% libre para el ONT ZTE ZXHN F6600 (SoC ZX279128S): Linux mainline + OpenWrt + GPON libre
+- [hehedalala/zte-g1612-openwrt](https://github.com/hehedalala/zte-g1612-openwrt) (1★) — OpenWrt 6.18.55 for ZTE ZXHN G1612 (ZX279128S + MT7916AN): ACP Coherent DMA + NPP IDM IRQ Offload (1.1Gbps 5G HE160) + STC15 Auto-Boot
+- [cubingmucus998/zte-zx279128s-recon](https://github.com/cubingmucus998/zte-zx279128s-recon) (1★) — ZTE ZX279128S / ZXHN F670L hardware reconnaissance: live device tree, draft OpenWrt device tree, port analysis, and decoded vendor driver symbols (tm.ko, switch.ko, both radios) for the mainline Linux + OpenWrt sanechips ports
+- [JingAr87/fantastic-goggles](https://github.com/JingAr87/fantastic-goggles) (0★) — ZTE ZXHN F6600P (MYS Unifi) ZX279128S OpenWrt Port
+- [ankitpipalia/openwrt-zte-f670l-v9](https://github.com/ankitpipalia/openwrt-zte-f670l-v9) (0★) — Experimental OpenWrt port for the ZTE ZXHN F670L V9 with 128 MiB RAM

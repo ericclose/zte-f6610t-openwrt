@@ -1,0 +1,42 @@
+#!/bin/sh
+. /lib/functions.sh
+. /lib/functions/uci-defaults.sh
+. /lib/functions/system.sh
+
+board_config_update
+
+f6610t_read_factory_mac() {
+	local mtd mnt=/tmp/wlan_mac_mnt raw mac
+	mtd=$(find_mtd_index wlan)
+	[ -n "$mtd" ] || return 1
+	mkdir -p "$mnt"
+	if ! grep -qs " $mnt " /proc/mounts; then
+		mount -t jffs2 -o ro "/dev/mtdblock$mtd" "$mnt" 2>/dev/null || { rmdir "$mnt" 2>/dev/null; return 1; }
+	fi
+	if [ -f "$mnt/paramtag" ]; then
+		# Stock paramtag stores 12 ASCII hex chars at offset 0x102 (258)
+		raw=$(dd if="$mnt/paramtag" bs=1 skip=258 count=12 2>/dev/null | tr 'A-F' 'a-f')
+		if echo "$raw" | grep -qE '^[0-9a-f]{12}$'; then
+			mac=$(echo "$raw" | sed 's/\(..\)/\1:/g; s/:$//')
+		fi
+	fi
+	umount "$mnt" 2>/dev/null || true
+	rmdir "$mnt" 2>/dev/null || true
+	[ -n "${mac:-}" ] && echo "$mac"
+}
+
+case "$(board_name)" in
+zte,zxhn-f6610t)
+	ucidef_set_interfaces_lan_wan "lan1 lan2 lan3" "wan"
+	ucidef_set_interface "lan" protocol "static" ipaddr "192.168.10.1" netmask "255.255.255.0"
+	lan_mac=$(f6610t_read_factory_mac || true)
+	if [ -n "$lan_mac" ]; then
+		wan_mac=$(macaddr_add "$lan_mac" 1)
+		ucidef_set_interface_macaddr "lan" "$lan_mac"
+		ucidef_set_interface_macaddr "wan" "$wan_mac"
+	fi
+	;;
+esac
+
+board_config_flush
+exit 0

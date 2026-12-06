@@ -1,0 +1,12 @@
+FROM registry.fedoraproject.org/fedora:latest
+
+RUN dnf install -y \
+    gcc gcc-c++ make git flex bison gawk gettext ncurses-devel \
+    openssl-devel python3 python3-setuptools rsync swig unzip \
+    zlib-devel file wget curl ccache uboot-tools mtd-utils dtc \
+    xz tar bzip2 findutils which patch diffutils util-linux glibc-gconv-extra \
+    perl-Thread-Queue perl-FindBin perl-File-Copy perl-File-Compare perl-IPC-Cmd \
+    perl-Time-Piece perl-Digest-MD5 perl-JSON-PP perl-Text-ParseWords perl-English perl-Storable \
+    && dnf clean all
+
+WORKDIR /build

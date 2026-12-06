@@ -1,0 +1,322 @@
+// SPDX-License-Identifier: GPL-2.0-only OR BSD-2-Clause
+/*
+ * ZTE ZXHN F6610T: China Telecom GPON Wi-Fi 6 Gateway on Sanechips ZX279128S
+ * (Dual Cortex-A9 @ 1 GHz, no VFP), 512 MiB DDR, 256 MiB SPI-NAND,
+ * MT7916AN DBDC Wi-Fi 6, 4x integrated GbE PHYs (MDIO 0xa..0xd).
+ *
+ * Hardware facts extracted from stock U-Boot DTB (dtb_4_0xcd3c8.dts),
+ * stock/cmdline.txt, stock/proc-mtd.txt, and stock/mtd4-wlan.bin.
+ *
+ * Bidirectional lossless dual-boot layout:
+ *   0x00000000..0x08300000 : Stock partitions (marked read-only)
+ *   0x08300000..0x0ff00000 : OpenWrt (owrt_kernel + owrt_ubi + owrt_userdata)
+ */
+
+/dts-v1/;
+
+#include "zte/zx279128s.dtsi"
+#include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/input/input.h>
+#include <dt-bindings/leds/common.h>
+
+/ {
+	model = "ZTE ZXHN F6610T";
+	compatible = "zte,zxhn-f6610t", "zte,zx279128s";
+
+	aliases {
+		ethernet0 = &gmac;
+		serial0 = &serial0;
+		serial1 = &serial1;
+		led-boot = &led_power;
+		led-failsafe = &led_los;
+		led-running = &led_power;
+		led-upgrade = &led_los;
+	};
+
+	chosen {
+		stdout-path = "serial0:115200n8";
+	};
+
+	memory@40000000 {
+		device_type = "memory";
+		/* stock/cmdline.txt: mem=512M */
+		reg = <0x40000000 0x20000000>;
+	};
+
+	leds {
+		compatible = "gpio-leds";
+
+		led_power: led-power {
+			color = <LED_COLOR_ID_GREEN>;
+			function = LED_FUNCTION_POWER;
+			gpios = <&gpio0 6 GPIO_ACTIVE_HIGH>;
+			default-state = "on";
+		};
+
+		led_phone1: led-phone1 {
+			color = <LED_COLOR_ID_GREEN>;
+			function = "phone";
+			gpios = <&gpio0 14 GPIO_ACTIVE_HIGH>;
+			default-state = "off";
+		};
+
+		led_wan: led-wan {
+			color = <LED_COLOR_ID_GREEN>;
+			function = LED_FUNCTION_WAN;
+			gpios = <&gpio1 1 GPIO_ACTIVE_HIGH>;
+			default-state = "off";
+		};
+
+		led_pon: led-pon {
+			color = <LED_COLOR_ID_GREEN>;
+			function = "pon";
+			gpios = <&gpio2 8 GPIO_ACTIVE_HIGH>;
+			default-state = "off";
+		};
+
+		led_los: led-los {
+			color = <LED_COLOR_ID_RED>;
+			function = LED_FUNCTION_FAULT;
+			gpios = <&gpio2 9 GPIO_ACTIVE_HIGH>;
+			default-state = "off";
+		};
+
+		led_lan0: led-lan0 {
+			color = <LED_COLOR_ID_GREEN>;
+			function = LED_FUNCTION_LAN;
+			function-enumerator = <0>;
+			gpios = <&gpio3 8 GPIO_ACTIVE_HIGH>;
+			default-state = "off";
+		};
+
+		led_lan1: led-lan1 {
+			color = <LED_COLOR_ID_GREEN>;
+			function = LED_FUNCTION_LAN;
+			function-enumerator = <1>;
+			gpios = <&gpio3 9 GPIO_ACTIVE_HIGH>;
+			default-state = "off";
+		};
+
+		led_lan2: led-lan2 {
+			color = <LED_COLOR_ID_GREEN>;
+			function = LED_FUNCTION_LAN;
+			function-enumerator = <2>;
+			gpios = <&gpio3 10 GPIO_ACTIVE_HIGH>;
+			default-state = "off";
+		};
+
+		led_lan3: led-lan3 {
+			color = <LED_COLOR_ID_GREEN>;
+			function = LED_FUNCTION_LAN;
+			function-enumerator = <3>;
+			gpios = <&gpio3 11 GPIO_ACTIVE_HIGH>;
+			default-state = "off";
+		};
+	};
+
+	keys {
+		compatible = "gpio-keys-polled";
+		poll-interval = <50>;
+
+		key-restore {
+			label = "restore";
+			gpios = <&gpio3 14 GPIO_ACTIVE_LOW>;
+			linux,code = <KEY_RESTART>;
+		};
+
+		key-wps {
+			label = "wps";
+			gpios = <&gpio0 0 GPIO_ACTIVE_LOW>;
+			linux,code = <KEY_WPS_BUTTON>;
+		};
+
+		key-wlan {
+			label = "wlan";
+			gpios = <&gpio3 13 GPIO_ACTIVE_LOW>;
+			linux,code = <KEY_WLAN>;
+		};
+	};
+};
+
+&gmac {
+	status = "okay";
+
+	idm {
+		interrupts = <GIC_SPI 38 IRQ_TYPE_LEVEL_HIGH>;
+		dma-coherent;
+	};
+};
+
+&gmac_port0 {
+	label = "lan3";
+	phy-handle = <&phy10>;
+	phy-mode = "internal";
+	status = "okay";
+};
+
+&gmac_port1 {
+	label = "lan2";
+	phy-handle = <&phy11>;
+	phy-mode = "internal";
+	status = "okay";
+};
+
+&gmac_port2 {
+	label = "lan1";
+	phy-handle = <&phy12>;
+	phy-mode = "internal";
+	status = "okay";
+};
+
+&gmac_port3 {
+	label = "wan";
+	phy-handle = <&phy13>;
+	phy-mode = "internal";
+	status = "okay";
+};
+
+&mdio {
+	status = "okay";
+
+	phy10: ethernet-phy@a {
+		reg = <0x0a>;
+	};
+
+	phy11: ethernet-phy@b {
+		reg = <0x0b>;
+	};
+
+	phy12: ethernet-phy@c {
+		reg = <0x0c>;
+	};
+
+	phy13: ethernet-phy@d {
+		reg = <0x0d>;
+	};
+};
+
+/* MT7916AN dual-PCIe Wi-Fi 6: main HIF1 on pcie0, HIF2 on pcie1 */
+&pcie0 {
+	reset-gpios = <&gpio3 5 GPIO_ACTIVE_LOW>;
+	enable-gpios = <&gpio3 7 GPIO_ACTIVE_HIGH>;
+	status = "okay";
+};
+
+&pcie1 {
+	reset-gpios = <&gpio3 5 GPIO_ACTIVE_LOW>;
+	enable-gpios = <&gpio3 7 GPIO_ACTIVE_HIGH>;
+	status = "okay";
+};
+
+&serial0 {
+	status = "okay";
+};
+
+&usb {
+	status = "okay";
+};
+
+&spifc {
+	status = "okay";
+
+	flash@0 {
+		compatible = "spi-nand";
+		reg = <0>;
+		spi-max-frequency = <25000000>;
+		spi-rx-bus-width = <1>;
+		spi-tx-bus-width = <1>;
+
+		partitions {
+			compatible = "fixed-partitions";
+			#address-cells = <1>;
+			#size-cells = <1>;
+
+			/* mtd0: U-Boot + env at 0x280000 (size 0x1f000) */
+			partition@0 {
+				label = "u-boot";
+				reg = <0x0000000 0x0300000>;
+			};
+
+			/* mtd1: Stock boot selector */
+			partition@300000 {
+				label = "others";
+				reg = <0x0300000 0x0200000>;
+				read-only;
+			};
+
+			/* mtd2: Stock parameter tags */
+			partition@500000 {
+				label = "parameter_tags";
+				reg = <0x0500000 0x0200000>;
+				read-only;
+			};
+
+			/* mtd3: Stock wlan JFFS2 (caldata + paramtag) */
+			partition@700000 {
+				label = "wlan";
+				reg = <0x0700000 0x0200000>;
+				read-only;
+			};
+
+			/* mtd4: Stock usercfg */
+			partition@900000 {
+				label = "usercfg";
+				reg = <0x0900000 0x0800000>;
+				read-only;
+			};
+
+			/* mtd5: Stock framework */
+			partition@1100000 {
+				label = "framework";
+				reg = <0x1100000 0x1000000>;
+				read-only;
+			};
+
+			/* mtd6: Stock framework1 */
+			partition@2100000 {
+				label = "framework1";
+				reg = <0x2100000 0x1000000>;
+				read-only;
+			};
+
+			/* mtd7: Stock dbus */
+			partition@3100000 {
+				label = "dbus";
+				reg = <0x3100000 0x0600000>;
+				read-only;
+			};
+
+			/* mtd8: Stock kernel1 + rootfs1 */
+			partition@3700000 {
+				label = "kernel1";
+				reg = <0x3700000 0x2600000>;
+				read-only;
+			};
+
+			/* mtd9: Stock kernel2 + rootfs2 */
+			partition@5d00000 {
+				label = "kernel2";
+				reg = <0x5d00000 0x2600000>;
+				read-only;
+			};
+
+			/* mtd10: OpenWrt kernel (8 MiB, inside plugin_data) */
+			partition@8300000 {
+				label = "owrt_kernel";
+				reg = <0x8300000 0x0800000>;
+			};
+
+			/* mtd11: OpenWrt UBI rootfs (24 MiB) */
+			partition@8b00000 {
+				label = "owrt_ubi";
+				reg = <0x8b00000 0x1800000>;
+			};
+
+			/* mtd12: OpenWrt userdata / overlay (92 MiB) */
+			partition@a300000 {
+				label = "owrt_userdata";
+				reg = <0xa300000 0x5c00000>;
+			};
+		};
+	};
+};

@@ -1,0 +1,115 @@
+#!/bin/sh /etc/rc.common
+# Safely load mt7915e AFTER eeprom staging and AFTER network/SSH/recovery are up.
+# Prevents boot-time dual-function PCIe BAR probe hang on ZX279128S, pins
+# Ethernet/IDM/Wi-Fi IRQs to CPU1, and provisions first-boot Wi-Fi (SSID/key from
+# stock /wlan/paramtag TLV, WPA3-SAE strong mode).
+START=95
+
+pin_irq_cpu1() {
+	local pat="$1" irq
+	for irq in $(grep -i "$pat" /proc/interrupts 2>/dev/null | awk -F: '{gsub(/ /,"",$1); print $1}'); do
+		[ -w "/proc/irq/$irq/smp_affinity" ] && echo 2 > "/proc/irq/$irq/smp_affinity" 2>/dev/null || true
+	done
+}
+
+read_paramtag_wifi() {
+	local paramtag="$1"
+	hexdump -v -e '1/1 "%02x "' "$paramtag" | awk '
+	{
+		for (h = 0; h < 256; h++) hex[sprintf("%02x", h)] = h
+		n = NF
+		for (i = 1; i <= n; i++) a[i - 1] = $i
+		off = 20
+		while (off + 6 <= n) {
+			tag = a[off + 1] a[off]
+			l1 = hex[a[off + 2]] + hex[a[off + 3]] * 256
+			l2 = hex[a[off + 4]] + hex[a[off + 5]] * 256
+			if (off + 6 + l1 > n) break
+			val = ""
+			for (k = 0; k < l1; k++) {
+				b = hex[a[off + 6 + k]]
+				if (b == 0) break
+				val = val sprintf("%c", b)
+			}
+			if (tag == "0400" || tag == "0510" || tag == "0404" || tag == "0530")
+				printf "%s=%s\n", tag, val
+			step = off + 6 + l2
+			rem = step % 4
+			if (rem != 0) step += 4 - rem
+			off = step
+		}
+	}'
+}
+
+provision_wifi_from_paramtag() {
+	local mtd mnt=/tmp/wlan_wifi_mnt kv k v
+	local ssid2g="" key2g="" ssid5g="" key5g=""
+
+	[ "$(uci -q get wireless.default_radio0.f6610t_provisioned || true)" = "1" ] && return 0
+
+	[ -f /etc/config/wireless ] || wifi config 2>/dev/null || true
+	uci -q get wireless.default_radio0 >/dev/null || return 0
+
+	. /lib/functions.sh
+	mtd=$(find_mtd_index wlan)
+	[ -n "$mtd" ] || return 0
+	mkdir -p "$mnt"
+	if ! grep -qs " $mnt " /proc/mounts; then
+		mount -t jffs2 -o ro "/dev/mtdblock$mtd" "$mnt" 2>/dev/null || { rmdir "$mnt" 2>/dev/null; return 0; }
+	fi
+
+	if [ -f "$mnt/paramtag" ]; then
+		while IFS= read -r kv; do
+			k=${kv%%=*}
+			v=${kv#*=}
+			case "$k" in
+			0400) ssid2g="$v" ;;
+			0510) key2g="$v" ;;
+			0404) ssid5g="$v" ;;
+			0530) key5g="$v" ;;
+			esac
+		done <<EOF
+$(read_paramtag_wifi "$mnt/paramtag")
+EOF
+	fi
+
+	umount "$mnt" 2>/dev/null || true
+	rmdir "$mnt" 2>/dev/null || true
+
+	[ -n "$ssid2g" ] && [ -n "$key2g" ] || return 0
+
+	uci set wireless.radio0.country='CN'
+	uci set wireless.radio0.disabled='0'
+	uci set wireless.default_radio0.ssid="$ssid2g"
+	uci set wireless.default_radio0.encryption='sae'
+	uci set wireless.default_radio0.ieee80211w='2'
+	uci set wireless.default_radio0.key="$key2g"
+	uci set wireless.default_radio0.disabled='0'
+	uci set wireless.default_radio0.f6610t_provisioned='1'
+
+	if uci -q get wireless.default_radio1 >/dev/null; then
+		uci set wireless.radio1.country='CN'
+		uci set wireless.radio1.disabled='0'
+		uci set wireless.default_radio1.ssid="${ssid5g:-${ssid2g}-5G}"
+		uci set wireless.default_radio1.encryption='sae'
+		uci set wireless.default_radio1.ieee80211w='2'
+		uci set wireless.default_radio1.key="${key5g:-$key2g}"
+		uci set wireless.default_radio1.disabled='0'
+		uci set wireless.default_radio1.f6610t_provisioned='1'
+	fi
+
+	uci commit wireless
+	wifi reload 2>/dev/null || true
+}
+
+start() {
+	pin_irq_cpu1 "92000000.ethernet"
+	pin_irq_cpu1 "idm"
+	[ -e /etc/f6610t-wifi-noautoload ] && return 0
+	if [ ! -e /lib/firmware/mediatek/mt7916_eeprom.bin ]; then
+		FIRMWARE=mediatek/mt7916_eeprom.bin /etc/hotplug.d/firmware/11-mt76-caldata
+	fi
+	modprobe mt7915e 2>/dev/null || true
+	pin_irq_cpu1 "mt7915"
+	provision_wifi_from_paramtag
+}

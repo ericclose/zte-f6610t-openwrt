@@ -1,0 +1,43 @@
+# ZTE ZXHN-F6610T U-Boot TFTP Flashing & Recovery Commands
+# UART: 115200 8N1 (TX/RX/GND only)
+# Press ANY key during the 2-second "Hit any key to stop autoboot" prompt to enter U-Boot CLI (no password).
+# U-Boot 2021.01, Flash: 256 MiB SPI-NAND, OpenWrt region: 0x08300000..0x0ff00000
+
+## 0. Zero-Flash RAM Boot Test / Recovery (Recommended First!)
+# Loads initramfs FIT at 0x48008000 (safe from U-Boot Ethernet DMA @ 0x41000000) without touching flash.
+setenv ipaddr 192.168.1.1
+setenv serverip 192.168.1.2
+tftp 0x44000000 openwrt-sanechips-generic-zte_zxhn-f6610t-initramfs.itb
+dcache off
+mw.l 0x00800628 0
+bootm 0x44000000
+
+## 1. Stock -> OpenWrt (Zero-invasive, preserves 0x00000000..0x08300000)
+setenv ipaddr 192.168.1.1
+setenv serverip 192.168.1.2
+dcache off
+
+# Flash OpenWrt FIT kernel (zImage + DTB) to owrt_kernel (0x08300000, 8 MiB)
+tftp 0x44000000 openwrt-f6610t-kernel.itb
+nand erase 0x8300000 0x800000
+nand write 0x44000000 0x8300000 0x800000
+
+# Flash OpenWrt UBI rootfs to owrt_ubi (0x08b00000, 24 MiB)
+tftp 0x44000000 openwrt-f6610t-ubi.img
+nand erase 0x8b00000 0x1800000
+nand write 0x44000000 0x8b00000 0x1800000
+
+# Clear owrt_userdata (0x0a300000, 92 MiB) for clean UBIFS overlay
+nand erase 0xa300000 0x5c00000
+
+# Configure dual-boot env & boot OpenWrt (mw.l 0x00800628 0 disables Cortex-A9 TWD watchdog)
+setenv bootcmd_stock 'zxboot'
+setenv bootcmd_owrt 'dcache off; mw.l 0x00800628 0; nand read 0x44000000 0x8300000 0x800000; bootm 0x44000000'
+setenv bootcmd 'run bootcmd_owrt'
+saveenv
+reset
+
+## 2. OpenWrt -> Stock (Instant lossless revert from U-Boot)
+setenv bootcmd 'zxboot'
+saveenv
+reset

@@ -1,0 +1,20 @@
+#!/bin/sh
+# Switch boot target back to stock firmware losslessly via U-Boot env
+
+set -eu
+
+if ! command -v fw_setenv >/dev/null 2>&1; then
+	echo "ERROR: fw_setenv not found" >&2
+	exit 1
+fi
+
+if [ ! -f /etc/fw_env.config ]; then
+	echo "ERROR: /etc/fw_env.config missing" >&2
+	exit 1
+fi
+
+echo "Current bootcmd: $(fw_printenv -n bootcmd 2>/dev/null || echo unknown)"
+fw_setenv bootcmd "zxboot"
+sync
+echo "Updated bootcmd to 'zxboot'. Rebooting into stock firmware..."
+reboot

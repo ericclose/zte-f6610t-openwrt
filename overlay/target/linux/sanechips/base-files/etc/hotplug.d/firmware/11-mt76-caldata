@@ -1,0 +1,29 @@
+#!/bin/sh
+# Stage MT7916AN calibration EEPROM (full 0x30000 bytes including precal/DPD)
+# from stock wlan JFFS2 partition (/wlan/caldata).
+
+[ "$FIRMWARE" = "mediatek/mt7916_eeprom.bin" ] || exit 0
+[ -e "/lib/firmware/$FIRMWARE" ] && exit 0
+
+. /lib/functions.sh
+
+mtd=$(find_mtd_index wlan)
+[ -n "$mtd" ] || exit 0
+
+mnt=/tmp/wlan_mnt
+mkdir -p "$mnt" /lib/firmware/mediatek
+if ! grep -qs " $mnt " /proc/mounts; then
+	mount -t jffs2 -o ro "/dev/mtdblock$mtd" "$mnt" 2>/dev/null || exit 0
+fi
+
+if [ -f "$mnt/caldata" ]; then
+	id=$(hexdump -v -n 2 -e '2/1 "%02x"' "$mnt/caldata" 2>/dev/null || true)
+	if [ "$id" = "1679" ]; then
+		dd if="$mnt/caldata" of="/lib/firmware/$FIRMWARE" bs=4096 count=48 2>/dev/null || \
+			cp "$mnt/caldata" "/lib/firmware/$FIRMWARE"
+	fi
+fi
+
+umount "$mnt" 2>/dev/null || true
+rmdir "$mnt" 2>/dev/null || true
+exit 0

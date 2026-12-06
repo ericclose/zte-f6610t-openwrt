@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: GPL-2.0-only
+#
+# ZTE ZXHN F6610T device definition for OpenWrt sanechips target.
+# Dual-boot layout in upper 124 MiB (plugin_data: 0x08300000..0x0ff00000).
+#
+# IMPORTANT (verified via REA disassembly of stock U-Boot 2021.01 @ 0x47f00f7c):
+# - Stock U-Boot boot_prep_linux() has ATAGS disabled and HANGS if images->ft_len == 0.
+# - Therefore BOTH flash kernel and initramfs MUST be FIT images bundling zImage + DTB.
+# - Stock U-Boot does NOT enable CONFIG_FIT_SIGNATURE, so unsigned FIT boots directly via bootm.
+# - Initramfs FIT loads at 0x48008000 to avoid U-Boot Ethernet DMA buffers (0x41000000..0x41800000).
+
+define Build/fit-ramboot
+	$(TOPDIR)/scripts/mkits.sh \
+		-D $(DEVICE_NAME) -o $@.its -k $@ \
+		-C $(word 1,$(1)) $(if $(word 2,$(1)),-d $(word 2,$(1))) \
+		-a 0x48008000 -e 0x48008000 \
+		-c "config-1" -A $(LINUX_KARCH) -v $(LINUX_VERSION)
+	PATH=$(LINUX_DIR)/scripts/dtc:$(PATH) mkimage $(if $(findstring external,$(word 3,$(1))),\
+		-E -B 0x1000 $(if $(findstring static,$(word 3,$(1))),-p 0x1000)) -f $@.its $@.new
+	@mv $@.new $@
+endef
+
+define Device/zte_zxhn-f6610t
+  DEVICE_VENDOR := ZTE
+  DEVICE_MODEL := ZXHN F6610T
+  DEVICE_DTS := zx279128s-zte-zxhn-f6610t
+  DEVICE_DTS_DIR := $(TOPDIR)/target/linux/sanechips/dts
+  BLOCKSIZE := 128k
+  PAGESIZE := 2048
+  VID_HDR_OFFSET := 2048
+  UBINIZE_OPTS := -E 5
+  KERNEL_SIZE := 8192k
+  KERNEL := kernel-bin | fit none $$(KDIR)/image-$$(firstword $$(DEVICE_DTS)).dtb | check-size $$(KERNEL_SIZE)
+  KERNEL_INITRAMFS := kernel-bin | fit-ramboot none $$(KDIR)/image-$$(firstword $$(DEVICE_DTS)).dtb
+  KERNEL_INITRAMFS_SUFFIX := .itb
+  DEVICE_PACKAGES := kmod-mt7915e kmod-mt7916-firmware \
+	kmod-gpio-button-hotplug kmod-nft-offload ubi-utils block-mount uboot-envtools \
+	kmod-usb3 kmod-usb-dwc3-generic-plat kmod-usb-storage kmod-fs-vfat kmod-fs-ext4 \
+	libustream-mbedtls \
+	luci luci-i18n-base-zh-cn luci-theme-material \
+	luci-proto-ppp luci-app-ttyd ttyd
+  IMAGES := sysupgrade.bin
+  IMAGE/sysupgrade.bin := sysupgrade-tar | append-metadata
+endef
+TARGET_DEVICES += zte_zxhn-f6610t

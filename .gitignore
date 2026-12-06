@@ -1,0 +1,14 @@
+# Cloned upstream repositories, local tools, extracted analysis, and build outputs
+repo/
+tools/
+analysis/
+out/
+
+# Device-specific stock flash dumps, calibration data, and local backup notes
+stock/
+ZXHN-F6610T-README.md
+
+# Python & OS artifacts
+__pycache__/
+*.pyc
+.DS_Store
