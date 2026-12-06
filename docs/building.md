@@ -106,3 +106,16 @@ podman cp f6610t-builder:/build/openwrt/bin/targets/sanechips/generic/openwrt-sa
 ```bash
 python3 tests/verify_f6610t.py -v
 ```
+
+---
+
+## 6. GitHub Actions 自动构建与 Latest Release 发布
+
+仓库内置 [.github/workflows/build-release.yml](../.github/workflows/build-release.yml)，在 `ubuntu-24.04` Runner 上清理冗余磁盘后，直接使用与本地完全一致的 [podman/Containerfile](../podman/Containerfile)（Fedora 容器）构建固件、运行自动化校验，并将全套产物发布至 GitHub **Latest Release**：
+
+- **日期 Tag 自动触发**：推送形如 `v2026.12.06`、`2026.12.06` 或 `2026-12-06` 的 Tag 自动构建并发布为 Latest Release：
+  ```bash
+  git tag v2026.12.06 && git push origin v2026.12.06
+  ```
+- **手动触发（`workflow_dispatch`）**：在 GitHub 仓库 **Actions → Build and Release ZXHN-F6610T OpenWrt → Run workflow** 中触发，可自定义 `release_tag`（留空默认按北京时间生成 `vYYYY.MM.DD`）并选择是否发布至 Latest Release。
+

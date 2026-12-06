@@ -23,8 +23,9 @@ OpenWrt (`main` SNAPSHOT + PR #25469, Linux `6.18.60` / `sanechips` target) adap
 - `overlay/` — OpenWrt target overlay (`zx279128s-zte-zxhn-f6610t.dts`, `Makefile.f6610t`, `platform.sh`, `02_network`, `11-mt76-caldata`, `f6610t-wifi-load`, `99_f6610t_defaults`, `79_f6610t_userdata`, `f6610t-userdata-init`, `f6610t-switch-stock`)
 - `seed/f6610t.config` — OpenWrt `.config` seed (`CONFIG_SOFT_FLOAT=y`, `luci-theme-material`, `uboot-envtools`, `kmod-mt7915e`, `kmod-usb3`)
 - `flash-scripts/` — Bidirectional lossless flashing scripts (`stock-to-openwrt.sh`, `openwrt-to-stock.sh`, `uboot-commands.txt`)
+- `.github/workflows/build-release.yml` — GitHub Actions CI (`ubuntu-24.04` + Fedora container from `podman/Containerfile`), date-tag & manual `workflow_dispatch` triggers, automatic Latest Release publishing
 - `podman/Containerfile` & `scripts/` — Fedora Podman OpenWrt build environment (`fetch-sources.sh`, `apply.sh`, `podman-build.sh`)
-- `tests/verify_f6610t.py` — Automated verification suite (7/7 checks: DTS partition alignment, U-Boot env CRC32, FIT `.itb` headers/load addresses, `kernel.config`, static `fw_setenv`, PCIe/IRQ/paramtag WPA3-SAE provisioning, and flashing scripts)
+- `tests/verify_f6610t.py` — Automated verification suite (8/8 checks: DTS partition alignment, U-Boot env CRC32, FIT `.itb` headers/load addresses, `kernel.config`, static `fw_setenv`, PCIe/IRQ/paramtag WPA3-SAE provisioning, flashing scripts, and GitHub Actions workflow)
 
 ## Quick Start
 

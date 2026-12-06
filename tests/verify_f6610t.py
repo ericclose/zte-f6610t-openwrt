@@ -256,6 +256,31 @@ class TestZXHNF6610T(unittest.TestCase):
             self.assertEqual(kv.get("0404"), "TestNet-1234-5G")
             self.assertEqual(kv.get("0530"), "pass5678")
 
+    def test_github_actions_workflow(self):
+        wf_path = os.path.join(ROOT, ".github/workflows/build-release.yml")
+        self.assertTrue(os.path.exists(wf_path), "Missing .github/workflows/build-release.yml")
+        with open(wf_path) as f:
+            wf = f.read()
+        for expected in (
+            "runs-on: ubuntu-24.04",
+            "podman/Containerfile",
+            "actions/checkout@v7.0.1",
+            "actions/cache@v6.1.0",
+            "actions/upload-artifact@v7.0.2",
+            "softprops/action-gh-release@v3.0.5",
+            "workflow_dispatch:",
+            "make_latest: true",
+            "python3 tests/verify_f6610t.py -v",
+        ):
+            self.assertIn(expected, wf, f"Workflow missing {expected}")
+        try:
+            import yaml
+            parsed = yaml.safe_load(wf)
+            self.assertIn("jobs", parsed)
+            self.assertIn("build-and-release", parsed["jobs"])
+        except ImportError:
+            pass
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

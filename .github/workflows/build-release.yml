@@ -1,0 +1,184 @@
+name: Build and Release ZXHN-F6610T OpenWrt
+
+on:
+  push:
+    tags:
+      - 'v[0-9][0-9][0-9][0-9].[0-9][0-9].[0-9][0-9]*'
+      - '[0-9][0-9][0-9][0-9].[0-9][0-9].[0-9][0-9]*'
+      - '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]*'
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Release tag (default: vYYYY.MM.DD in UTC+8)'
+        required: false
+        default: ''
+      publish_release:
+        description: 'Publish artifacts to GitHub Latest Release'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-f6610t-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Free host disk space for OpenWrt build
+        run: |
+          df -h
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          docker system prune -af || true
+          df -h
+
+      - name: Resolve release tag
+        id: meta
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            TAG="${GITHUB_REF_NAME}"
+            PUBLISH="true"
+          else
+            TAG="${{ inputs.release_tag }}"
+            if [ -z "$TAG" ]; then
+              TAG="v$(TZ=Asia/Shanghai date +%Y.%m.%d)"
+            fi
+            PUBLISH="${{ inputs.publish_release }}"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "publish=$PUBLISH" >> "$GITHUB_OUTPUT"
+          echo "Resolved release tag: $TAG (publish=$PUBLISH)"
+
+      - name: Fetch upstream OpenWrt (PR #25469) & helper patches
+        run: ./scripts/fetch-sources.sh
+
+      - name: Restore OpenWrt dl/ download cache
+        uses: actions/cache@v6.1.0
+        with:
+          path: dl-cache
+          key: f6610t-openwrt-dl-${{ hashFiles('seed/f6610t.config', 'scripts/apply.sh') }}
+          restore-keys: |
+            f6610t-openwrt-dl-
+
+      - name: Build OpenWrt firmware in Fedora container (matching podman/Containerfile)
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/out" "$GITHUB_WORKSPACE/dl-cache" "$GITHUB_WORKSPACE/build-work"
+          docker build -f podman/Containerfile -t f6610t-fedora-builder .
+          docker run --rm \
+            -e FORCE_UNSAFE_CONFIGURE=1 \
+            -v "$GITHUB_WORKSPACE:/src" \
+            -v "$GITHUB_WORKSPACE/dl-cache:/dl" \
+            -v "$GITHUB_WORKSPACE/out:/out" \
+            -v "$GITHUB_WORKSPACE/build-work:/build" \
+            f6610t-fedora-builder bash -lc '
+              set -euo pipefail
+              mkdir -p /build/openwrt
+              rsync -a --delete --exclude=".git" --exclude="dl/" --exclude="build_dir/" \
+                --exclude="staging_dir/" --exclude="bin/" --exclude="tmp/" \
+                --exclude="feeds/" --exclude="package/feeds/" \
+                /src/repo/openwrt/ /build/openwrt/
+              cd /build/openwrt
+              echo "r29000-96f7a03" > version
+              rm -rf dl && ln -s /dl dl
+
+              bash /src/scripts/apply.sh /build/openwrt
+
+              ./scripts/feeds update -a
+              ./scripts/feeds install -a
+              make defconfig
+              make -j"$(nproc)" V=s
+
+              rm -f /out/openwrt-sanechips-generic-zte_zxhn-f6610t-initramfs.uImage /out/openwrt-f6610t-kernel.uImage
+              cp -v bin/targets/sanechips/generic/*f6610t* /out/
+              cp -v bin/targets/sanechips/generic/openwrt-sanechips-generic.manifest /out/
+              cp -v build_dir/target-arm_cortex-a9_musl_eabi/linux-sanechips_generic/linux-6.18.60/.config /out/kernel.config
+
+              # Link static soft-float fw_setenv, flash_erase, nandwrite (compatible with stock glibc & OpenWrt musl)
+              UBOOT_DIR=$(ls -d build_dir/target-arm_cortex-a9_musl_eabi/u-boot-* 2>/dev/null | head -n 1 || true)
+              MTD_DIR=$(ls -d build_dir/target-arm_cortex-a9_musl_eabi/mtd-utils-* 2>/dev/null | head -n 1 || true)
+              TC=staging_dir/toolchain-arm_cortex-a9_gcc-14.4.0_musl_eabi/bin
+              if [ -n "$UBOOT_DIR" ] && [ -d "$UBOOT_DIR/tools/env" ]; then
+                STAGING_DIR=/build/openwrt/staging_dir "$TC/arm-openwrt-linux-muslgnueabi-gcc" -static -Os "$UBOOT_DIR"/tools/env/*.o -o /out/fw_setenv
+                "$TC/arm-openwrt-linux-muslgnueabi-strip" /out/fw_setenv
+              fi
+              if [ -n "$MTD_DIR" ] && [ -f "$MTD_DIR/libmtd.a" ]; then
+                STAGING_DIR=/build/openwrt/staging_dir "$TC/arm-openwrt-linux-muslgnueabi-gcc" -static -Os "$MTD_DIR/misc-utils/flash_erase.o" "$MTD_DIR/libmtd.a" -o /out/flash_erase
+                STAGING_DIR=/build/openwrt/staging_dir "$TC/arm-openwrt-linux-muslgnueabi-gcc" -static -Os "$MTD_DIR/nand-utils/nandwrite.o" "$MTD_DIR/libmtd.a" -o /out/nandwrite
+                "$TC/arm-openwrt-linux-muslgnueabi-strip" /out/flash_erase /out/nandwrite
+              fi
+
+              # Extract unsigned FIT kernel.itb & ubinize rootfs into ubi.img
+              mkdir -p /tmp/f6610t_pack
+              tar -xf /out/openwrt-sanechips-generic-zte_zxhn-f6610t-squashfs-sysupgrade.bin -C /tmp/f6610t_pack
+              cp -v /tmp/f6610t_pack/sysupgrade-zte_zxhn-f6610t/kernel /out/openwrt-f6610t-kernel.itb
+              cat <<"UBICFG" > /tmp/f6610t_pack/ubi.cfg
+[rootfs]
+mode=ubi
+image=/tmp/f6610t_pack/sysupgrade-zte_zxhn-f6610t/root
+vol_id=0
+vol_type=dynamic
+vol_name=rootfs
+vol_flags=autoresize
+UBICFG
+              ./staging_dir/host/bin/ubinize -o /out/openwrt-f6610t-ubi.img -m 2048 -p 128KiB -s 2048 -O 2048 /tmp/f6610t_pack/ubi.cfg
+              rm -rf /tmp/f6610t_pack
+
+              (cd /out && sha256sum \
+                openwrt-f6610t-kernel.itb \
+                openwrt-f6610t-ubi.img \
+                openwrt-sanechips-generic-zte_zxhn-f6610t-initramfs.itb \
+                openwrt-sanechips-generic-zte_zxhn-f6610t-squashfs-sysupgrade.bin \
+                fw_setenv flash_erase nandwrite > SHA256SUMS.txt)
+            '
+          sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE/out" "$GITHUB_WORKSPACE/dl-cache"
+
+      - name: Run automated firmware verification suite
+        run: python3 tests/verify_f6610t.py -v
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: zxhn-f6610t-openwrt-${{ steps.meta.outputs.tag }}
+          path: |
+            out/openwrt-f6610t-kernel.itb
+            out/openwrt-f6610t-ubi.img
+            out/openwrt-sanechips-generic-zte_zxhn-f6610t-squashfs-sysupgrade.bin
+            out/openwrt-sanechips-generic-zte_zxhn-f6610t-initramfs.itb
+            out/fw_setenv
+            out/flash_erase
+            out/nandwrite
+            out/SHA256SUMS.txt
+            out/openwrt-sanechips-generic.manifest
+          retention-days: 30
+
+      - name: Publish to GitHub Latest Release
+        if: steps.meta.outputs.publish == 'true'
+        uses: softprops/action-gh-release@v3.0.5
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: "ZXHN-F6610T OpenWrt ${{ steps.meta.outputs.tag }}"
+          make_latest: true
+          generate_release_notes: true
+          body: |
+            ## ZTE ZXHN-F6610T OpenWrt (Linux 6.18.60 / `sanechips`)
+            - Built in Fedora container (`podman/Containerfile`) with `luci-theme-material`, dual-PCIe MT7916AN Wi-Fi 6 (auto-provisioned WPA3-SAE Strong from `/wlan/paramtag`), USB 3.0, and bidirectional lossless dual-boot support.
+            - Verified by `python3 tests/verify_f6610t.py -v`.
+            - See [`docs/flashing-and-recovery.md`](docs/flashing-and-recovery.md) for flashing & lossless revert instructions.
+          files: |
+            out/openwrt-f6610t-kernel.itb
+            out/openwrt-f6610t-ubi.img
+            out/openwrt-sanechips-generic-zte_zxhn-f6610t-squashfs-sysupgrade.bin
+            out/openwrt-sanechips-generic-zte_zxhn-f6610t-initramfs.itb
+            out/fw_setenv
+            out/flash_erase
+            out/nandwrite
+            out/SHA256SUMS.txt
+            out/openwrt-sanechips-generic.manifest
