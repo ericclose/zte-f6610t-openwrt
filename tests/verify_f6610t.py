@@ -279,7 +279,11 @@ class TestZXHNF6610T(unittest.TestCase):
             self.assertIn("jobs", parsed)
             self.assertIn("build-and-release", parsed["jobs"])
         except ImportError:
-            pass
+            res = subprocess.run(
+                ["ruby", "-ryaml", "-e", "d = YAML.load_file(ARGV[0]); raise 'missing jobs' unless d['jobs']['build-and-release']", wf_path],
+                capture_output=True, text=True
+            )
+            self.assertEqual(res.returncode, 0, f"YAML parse failed: {res.stderr}")
 
 
 if __name__ == "__main__":

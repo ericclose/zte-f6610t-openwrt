@@ -119,15 +119,14 @@ jobs:
               mkdir -p /tmp/f6610t_pack
               tar -xf /out/openwrt-sanechips-generic-zte_zxhn-f6610t-squashfs-sysupgrade.bin -C /tmp/f6610t_pack
               cp -v /tmp/f6610t_pack/sysupgrade-zte_zxhn-f6610t/kernel /out/openwrt-f6610t-kernel.itb
-              cat <<"UBICFG" > /tmp/f6610t_pack/ubi.cfg
-[rootfs]
-mode=ubi
-image=/tmp/f6610t_pack/sysupgrade-zte_zxhn-f6610t/root
-vol_id=0
-vol_type=dynamic
-vol_name=rootfs
-vol_flags=autoresize
-UBICFG
+              printf "%s\n" \
+                "[rootfs]" \
+                "mode=ubi" \
+                "image=/tmp/f6610t_pack/sysupgrade-zte_zxhn-f6610t/root" \
+                "vol_id=0" \
+                "vol_type=dynamic" \
+                "vol_name=rootfs" \
+                "vol_flags=autoresize" > /tmp/f6610t_pack/ubi.cfg
               ./staging_dir/host/bin/ubinize -o /out/openwrt-f6610t-ubi.img -m 2048 -p 128KiB -s 2048 -O 2048 /tmp/f6610t_pack/ubi.cfg
               rm -rf /tmp/f6610t_pack
 
